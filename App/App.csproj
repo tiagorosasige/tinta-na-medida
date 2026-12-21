@@ -6,6 +6,12 @@
     <ImplicitUsings>enable</ImplicitUsings>
   </PropertyGroup>
 
+  <!-- Telas de exemplo do modelo: ficam na pasta, mas fora do app -->
+  <ItemGroup>
+    <Compile Remove="Controllers\EtiquetasController.cs;Controllers\IntegracoesController.cs;Controllers\LancamentosController.cs" />
+    <Content Remove="Views\Etiquetas\**;Views\Integracoes\**;Views\Lancamentos\**;Views\Dashboard\Financeiro.cshtml;Views\Dashboard\Privacy.cshtml" />
+  </ItemGroup>
+
   <ItemGroup>
     <PackageReference Include="MongoDB.Driver" Version="2.18.0" />
     <PackageReference Include="Newtonsoft.Json.Bson" Version="1.0.2" />

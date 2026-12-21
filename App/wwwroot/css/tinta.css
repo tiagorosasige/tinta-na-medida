@@ -1,0 +1,155 @@
+/* Branco e preto na interface: quem dá a cor é a tinta. Sem degradê. */
+@font-face { font-family: Inter; font-weight: 400; src: url(../fontes/Inter-400.ttf); }
+@font-face { font-family: Inter; font-weight: 600; src: url(../fontes/Inter-600.ttf); }
+@font-face { font-family: Inter; font-weight: 800; src: url(../fontes/Inter-800.ttf); }
+
+* { box-sizing: border-box; }
+
+body {
+    margin: 0;
+    font-family: Inter, system-ui, sans-serif;
+    background: #fff;
+    color: #000;
+}
+
+.topo {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 8px 24px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 12px 16px;
+    border-bottom: 2px solid #000;
+}
+
+.topo h1 { margin: 0; font-size: 1.4rem; font-weight: 800; }
+.total { margin: 0; line-height: 1; }
+.total strong { font-size: clamp(4rem, 12vw, 6rem); font-weight: 800; }
+.total span { font-size: 1.4rem; font-weight: 600; }
+
+.tela {
+    display: grid;
+    grid-template-columns: minmax(0, 3fr) minmax(0, 2fr);
+    gap: 32px;
+    max-width: 1100px;
+    margin: 0 auto;
+    padding: 16px;
+}
+
+@media (max-width: 720px) {
+    .tela { grid-template-columns: minmax(0, 1fr); }
+}
+
+.quarto { display: block; width: 100%; }
+
+/* Leque: doze tiras presas pelo mesmo pino */
+.leque { margin: 16px 0 0; padding: 0; border: 0; min-width: 0; }
+.leque legend { width: 100%; text-align: center; }
+.tiras { position: relative; height: 224px; overflow: hidden; }
+
+.tiras::after {
+    content: "";
+    position: absolute;
+    left: calc(50% - 7px);
+    top: 204px;
+    width: 14px;
+    height: 14px;
+    border-radius: 50%;
+    background: #000;
+}
+
+.tiras label {
+    position: absolute;
+    left: calc(50% - 22px);
+    top: 16px;
+    width: 44px;
+    height: 150px;
+    transform-origin: 50% 195px;
+    cursor: pointer;
+}
+
+.tiras input { position: absolute; opacity: 0; }
+
+.tiras input + span {
+    display: block;
+    height: 100%;
+    border: 1px solid #000;
+    border-radius: 6px;
+}
+
+.tiras input:checked + span { border-width: 3px; transform: translateY(-12px); }
+.tiras input:focus-visible + span { outline: 3px dashed #000; outline-offset: 2px; }
+
+.so-leitor {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+}
+
+form { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+form label { display: flex; flex-direction: column; gap: 4px; font-size: .85rem; font-weight: 600; }
+
+.inteiro { grid-column: 1 / -1; margin: 0; }
+.aviso { font-weight: 600; }
+
+.historico { grid-column: 1 / -1; border-top: 2px solid #000; }
+.historico h2 { font-size: 1.1rem; font-weight: 800; }
+.historico ul { margin: 0; padding: 0; list-style: none; }
+.historico a { display: flex; align-items: center; gap: 12px; padding: 8px 0; border-bottom: 1px solid #000; color: #000; text-decoration: none; }
+.historico a:hover strong { text-decoration: underline; }
+.historico small { display: block; }
+.amostra { flex: none; width: 36px; height: 36px; border: 1px solid #000; border-radius: 6px; }
+
+input[type=number], input[type=text], input[type=search], select {
+    width: 100%;
+    padding: 8px;
+    border: 1px solid #000;
+    border-radius: 6px;
+    background: #fff;
+    color: #000;
+    font: inherit;
+    font-size: 1rem;
+}
+
+button {
+    grid-column: 1 / -1;
+    padding: 12px;
+    border: 2px solid #000;
+    border-radius: 6px;
+    background: #000;
+    color: #fff;
+    font: inherit;
+    font-weight: 600;
+    cursor: pointer;
+}
+
+.resultado { margin-top: 24px; border-top: 2px solid #000; }
+.resultado h2 { font-size: 1.1rem; font-weight: 800; }
+
+.latas {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-end;
+    gap: 12px;
+    margin: 0;
+    padding: 0;
+    list-style: none;
+}
+
+.latas li { text-align: center; font-size: .85rem; font-weight: 600; }
+.latas svg { display: block; margin: 0 auto 4px; }
+.lata-18 svg { width: 84px; }
+.lata-36 svg { width: 58px; }
+.lata-09 svg { width: 42px; }
+
+.numeros { display: flex; flex-wrap: wrap; gap: 24px; margin: 16px 0; }
+.numeros dt { font-size: .8rem; }
+.numeros dd { margin: 0; font-size: 1.4rem; font-weight: 800; }
+
+.nota { font-size: .75rem; }
+.ambiente .nota { text-align: center; }

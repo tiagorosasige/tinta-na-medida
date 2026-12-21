@@ -1,0 +1,90 @@
+# Tinta na Medida no Venda ERP
+
+Uma tela só, para loja de tintas, que calcula quantas latas levar e mostra a parede já com a cor escolhida, e roda dentro do Venda ERP. Feita em ASP.NET Razor, C#, SVG e MongoDB, sem nenhum framework de tela, a partir do modelo oficial de telas customizadas.
+
+**Veja o projeto sendo feito, do código ao app no ar:** https://youtu.be/PgqKa86qUCc
+
+![Quarto pintado com a cor da cartela](docs/1-quarto.png)
+
+## O que ele faz
+
+- Escolha a cor no leque, e as paredes mudam na hora.
+- Informe largura, comprimento, altura, portas, janelas e demãos. A conta usa 10 m² por litro a cada demão.
+- A escolha das latas busca a menor sobra e, no empate, menos latas.
+- **Guardar** registra o cálculo com o cliente, e o clique na lista abre de novo.
+
+![Quarto maior, com mais latas](docs/2-latas.png)
+
+![No celular](docs/3-celular.png)
+
+A cor na tela é uma aproximação da cor real, e o rendimento muda conforme a tinta. O cliente vem do ERP, só para leitura.
+
+## Os pedidos feitos ao Claude
+
+Estão todos em [PROMPTS.md](PROMPTS.md), com data, hora e o texto inteiro.
+
+## Não altere a conexão com o banco
+
+Deixe como estão:
+
+- `App/VendaERP.Core/_Helpers/NAO_ALTERAR_DBSettings.cs`
+- as duas linhas do `App/Program.cs` que registram `DBSettings` e `DBAccess`
+
+Na homologação, o Venda ERP troca a conexão automaticamente, e cada cliente usa a própria base. Se você mudar esses trechos, o aplicativo não grava.
+
+## Ver com dados de exemplo
+
+Não precisa de banco de dados. Instale o SDK do .NET 6 ou mais novo e rode:
+
+```powershell
+$env:DADOS_DE_EXEMPLO = '1'
+dotnet watch --project App
+```
+
+Se você só tem uma versão mais nova do .NET, rode antes `$env:DOTNET_ROLL_FORWARD = 'Major'`.
+
+A tela é uma página Razor. Mude o HTML na pasta `App/Views` e o navegador atualiza sozinho.
+
+## Ligar na sua conta de teste
+
+1. Preencha `App/appsettings.json` com os dados da sua **conta de teste**, que você cria no Painel do Parceiro.
+2. Rode sem a variável `DADOS_DE_EXEMPLO`.
+
+**Nunca envie para o GitHub o `appsettings.json` preenchido.** Para o git ignorar as suas mudanças nesse arquivo:
+
+```powershell
+git update-index --skip-worktree App/appsettings.json
+```
+
+## Testes
+
+Não precisam de banco de dados:
+
+```powershell
+dotnet run --project Testes
+```
+
+## Onde está cada coisa
+
+| Pasta ou arquivo | Conteúdo |
+|---|---|
+| `App/Views` | A página, em Razor e SVG |
+| `App/wwwroot` | CSS da tela e o pouco de JavaScript |
+| `App/Controllers` | Rotas do cálculo e de guardar |
+| `App/Models` e `App/Dados` | Conta da tinta e gravação no banco |
+| `App/VendaERP.Core` | Parte do modelo oficial, não altere |
+| `Testes` | Testes das regras |
+
+O primeiro commit é o modelo oficial e o segundo é o Tinta na Medida. A diferença entre os dois mostra tudo o que foi programado.
+
+## Colocar no ar
+
+1. No Painel do Parceiro, abra **Marketplace, Projetos** e crie o projeto. O nome só aceita letras, sem acento.
+2. Envie o código em um arquivo `.zip`.
+3. Cadastre o aplicativo, com preço, descrição, imagens e lugar no menu.
+4. Aguarde a homologação, que leva até 24 horas.
+5. Inclua o aplicativo no plano e marque na licença do cliente.
+
+Quer criar o seu? https://devs.vendaerp.com.br
+
+Todos os dados das imagens são fictícios.

@@ -1,6 +1,6 @@
 # Tinta na Medida
 
-App simples para loja de tintas, sobre o modelo de telas do Venda ERP (ASP.NET Core MVC, .NET 6, pasta `App`). É uma tela só: calcula quantas latas o cliente precisa para pintar o ambiente e mostra a parede com a cor escolhida.
+App simples para loja de tintas, sobre o modelo de telas do Venda ERP (ASP.NET Core MVC, .NET 8, pasta `App`). É uma tela só: calcula quantas latas o cliente precisa para pintar o ambiente e mostra a parede com a cor escolhida.
 
 ## Tecnologia
 
@@ -11,9 +11,9 @@ App simples para loja de tintas, sobre o modelo de telas do Venda ERP (ASP.NET C
 ## Limites
 
 - Trabalhe só na pasta `tinta-na-medida`.
-- Não altere a pasta `App/VendaERP.Core`.
-- Não altere as linhas de `DBSettings` e `DBAccess` do `App/Program.cs`.
-- Não abra o `appsettings.json`.
+- Não altere a pasta `App/VendaERP.Core` nem o arquivo `App/GlobalData.cs`.
+- Em `App/Program.cs`, não altere as linhas de `DBSettings`, `ConexoesPorLicenca`, `DBAccess` e `LicencaMiddleware`.
+- Não abra o `appsettings.Local.json`.
 
 ## Como trabalhar
 

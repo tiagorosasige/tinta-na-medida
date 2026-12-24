@@ -1,23 +1,42 @@
+using Microsoft.AspNetCore.Mvc;
 using VendaERP.Core;
+using VendaERP.Core.Security;
 
 var builder = WebApplication.CreateBuilder(args);
 
 
+// Conexão usada só no seu computador. Ela fica no appsettings.Local.json, que o Git ignora e que não vai
+// para o servidor. No servidor a conexão vem da licença de quem abriu o app.
+if (builder.Environment.IsDevelopment())
+    builder.Configuration.AddJsonFile("appsettings.Local.json", optional: true, reloadOnChange: true);
+
 builder.Services.Configure<DBSettings>(builder.Configuration.GetSection("MongoConnection"));
 
-builder.Services.AddSingleton<DBAccess>();
+// Uma conexão por licença. O DBAccess de cada requisição recebe o banco da licença que está na sessão.
+builder.Services.AddHttpContextAccessor();
+builder.Services.AddHttpClient();
+builder.Services.AddSingleton<ConexoesPorLicenca>();
+builder.Services.AddSingleton<VisualDoParceiro>();
+builder.Services.AddScoped(servicos => new DBAccess(LicencaMiddleware.BancoAtual(servicos.GetRequiredService<IHttpContextAccessor>().HttpContext)));
 
 // Add services to the container.
-builder.Services.AddControllersWithViews();
+// Todo envio que não seja GET precisa do código antifalsificação que os formulários do app carregam.
+builder.Services.AddControllersWithViews(opcoes =>
+{
+    opcoes.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+    // Campo de valor aceita "1.234,56".
+    opcoes.ModelBinderProviders.Insert(0, new NumeroBrasileiroBinderProvider());
+});
 
 // Os campos numéricos do navegador usam ponto; a tela formata em pt-BR onde mostra
 System.Globalization.CultureInfo.DefaultThreadCurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
 
 // DADOS_DE_EXEMPLO=1, só em desenvolvimento: nada vai ao banco
-if (builder.Environment.IsDevelopment() && builder.Configuration["DADOS_DE_EXEMPLO"] == "1")
+var modoExemplo = builder.Environment.IsDevelopment() && builder.Configuration["DADOS_DE_EXEMPLO"] == "1";
+if (modoExemplo)
     builder.Services.AddSingleton<App.Dados.IRepositorioTinta, App.Dados.RepositorioTintaExemplo>();
 else
-    builder.Services.AddSingleton<App.Dados.IRepositorioTinta, App.Dados.RepositorioTintaErp>();
+    builder.Services.AddScoped<App.Dados.IRepositorioTinta, App.Dados.RepositorioTintaErp>();
 
 var app = builder.Build();
 
@@ -29,8 +48,17 @@ if (!app.Environment.IsDevelopment())
     app.UseHsts();
 }
 
+// No modo de exemplo a página precisa abrir em um quadro (prévia do VS Code).
+if (!modoExemplo)
+    app.UseMiddleware<CabecalhosDeSeguranca>();
+
 app.UseHttpsRedirection();
 app.UseStaticFiles();
+
+// Precisa ficar antes do UseRouting: é aqui que a requisição ganha a licença, ou vira a tela de aviso.
+// Só com DADOS_DE_EXEMPLO=1, em desenvolvimento, o app abre sem licença: nesse modo nada vai ao banco.
+if (!modoExemplo)
+    app.UseMiddleware<LicencaMiddleware>();
 
 app.UseRouting();
 
@@ -40,4 +68,4 @@ app.MapControllerRoute(
     name: "default",
     pattern: "{controller=Dashboard}/{action=Index}/{id?}");
 
-app.Run();
+await app.RunAsync();

@@ -1,6 +1,5 @@
 ﻿using App.Dados;
 using App.Models;
-using Microsoft.AspNetCore.Antiforgery;
 using Microsoft.AspNetCore.Mvc;
 using System.Diagnostics;
 
@@ -11,14 +10,12 @@ namespace App.Controllers
         private const int LimiteClientes = 50;
 
         private readonly IRepositorioTinta _repositorio;
-        private readonly IAntiforgery _antiforgery;
         private readonly ILogger<DashboardController> _log;
         private readonly bool _exemplo;
 
-        public DashboardController(IRepositorioTinta repositorio, IAntiforgery antiforgery, ILogger<DashboardController> log)
+        public DashboardController(IRepositorioTinta repositorio, ILogger<DashboardController> log)
         {
             _repositorio = repositorio;
-            _antiforgery = antiforgery;
             _log = log;
             _exemplo = repositorio is RepositorioTintaExemplo;
         }
@@ -46,14 +43,10 @@ namespace App.Controllers
             return Tela(calculo, aviso);
         }
 
-        // A conferência do token é manual porque o modo de exemplo roda sem cookie
+        // O código antifalsificação do formulário é conferido pelo filtro do app inteiro, ligado no Program.cs.
         [HttpPost("/guardar")]
-        [IgnoreAntiforgeryToken]
-        public async Task<IActionResult> Guardar(CalculoTinta calculo)
+        public IActionResult Guardar(CalculoTinta calculo)
         {
-            if (!_exemplo && !await _antiforgery.IsRequestValidAsync(HttpContext))
-                return Tela(calculo, "Não foi possível guardar. Recarregue a página e tente de novo.");
-
             if (!ModelState.IsValid || calculo.TotalLatas == 0)
                 return Tela(calculo, "Confira as medidas antes de guardar.");
 

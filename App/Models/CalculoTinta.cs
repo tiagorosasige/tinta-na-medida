@@ -4,8 +4,11 @@ namespace App.Models
 {
     public record Cor(string Codigo, string Nome, string Hex);
 
-    public class CalculoTinta
+    public class CalculoTinta : IValidatableObject
     {
+        // Id do MongoDB: 24 letras ou números em hexadecimal
+        private const string FormatoDoId = "^[0-9a-fA-F]{24}$";
+
         // Quanto cada vão desconta da área (m²)
         public const decimal AreaPorta = 1.6m;
         public const decimal AreaJanela = 1.5m;
@@ -36,13 +39,20 @@ namespace App.Models
         [Range(0, 20)] public int Portas { get; set; } = 1;
         [Range(0, 20)] public int Janelas { get; set; } = 1;
         [Range(1, 6)] public int Demaos { get; set; } = 2;
-        public string Cor { get; set; } = "azul";
+        [Required, StringLength(20)] public string Cor { get; set; } = "azul";
 
         // Só para guardar e reabrir; não entram na conta
-        public string? ClienteId { get; set; }
+        [RegularExpression(FormatoDoId)] public string? ClienteId { get; set; }
         [StringLength(80)] public string? Ambiente { get; set; }
-        public string? Busca { get; set; }
-        public string? Abrir { get; set; }
+        [StringLength(60)] public string? Busca { get; set; }
+        [RegularExpression(FormatoDoId)] public string? Abrir { get; set; }
+
+        // A cor precisa ser uma das do leque
+        public IEnumerable<ValidationResult> Validate(ValidationContext contexto)
+        {
+            if (Cores.All(c => c.Codigo != Cor))
+                yield return new ValidationResult("Escolha uma cor do leque.", new[] { nameof(Cor) });
+        }
 
         public static CalculoTinta De(CalculoSalvo s) => new()
         {

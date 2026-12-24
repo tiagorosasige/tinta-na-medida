@@ -1,5 +1,4 @@
 using System.Collections.Concurrent;
-using System.Text.RegularExpressions;
 using App.Models;
 using MongoDB.Bson;
 using MongoDB.Driver;
@@ -33,14 +32,9 @@ namespace App.Dados
 
         public List<ClienteErp> BuscarClientes(string? busca, int limite)
         {
-            var f = Builders<DtoPessoa>.Filter;
-            var filtro = f.Eq(p => p.Cliente, true);
-
-            if (!string.IsNullOrWhiteSpace(busca))
-            {
-                var texto = new BsonRegularExpression(Regex.Escape(busca.Trim()), "i");
-                filtro &= f.Regex(p => p.NomeFantasia, texto) | f.Regex(p => p.RazaoSocial, texto);
-            }
+            // O BuscaTexto limita o tamanho do texto digitado e trata os caracteres especiais. Sem texto, não filtra.
+            var filtro = Builders<DtoPessoa>.Filter.Eq(p => p.Cliente, true)
+                & BuscaTexto.Filtro<DtoPessoa>(busca, p => p.NomeFantasia, p => p.RazaoSocial);
 
             return Clientes(filtro, limite);
         }

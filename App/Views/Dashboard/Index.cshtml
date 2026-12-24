@@ -126,7 +126,7 @@
             <button type="submit" formmethod="get" formaction="/">Calcular</button>
 
             <label class="inteiro">Buscar cliente
-                <input type="search" name="Busca" value="@Model.Busca" placeholder="Parte do nome" autocomplete="off" />
+                <input type="search" name="Busca" value="@Model.Busca" maxlength="60" placeholder="Parte do nome" autocomplete="off" />
             </label>
             <label class="inteiro">Cliente
                 <select name="ClienteId" data-atualiza>

@@ -19,11 +19,16 @@ builder.Services.AddSingleton<ConexoesPorLicenca>();
 builder.Services.AddSingleton<VisualDoParceiro>();
 builder.Services.AddScoped(servicos => new DBAccess(LicencaMiddleware.BancoAtual(servicos.GetRequiredService<IHttpContextAccessor>().HttpContext)));
 
+// DADOS_DE_EXEMPLO=1, só em desenvolvimento: nada vai ao banco
+var modoExemplo = builder.Environment.IsDevelopment() && builder.Configuration["DADOS_DE_EXEMPLO"] == "1";
+
 // Add services to the container.
 // Todo envio que não seja GET precisa do código antifalsificação que os formulários do app carregam.
 builder.Services.AddControllersWithViews(opcoes =>
 {
-    opcoes.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
+    // A prévia do VS Code não manda cookie, então só no modo de exemplo o envio vai sem o código.
+    if (!modoExemplo)
+        opcoes.Filters.Add(new AutoValidateAntiforgeryTokenAttribute());
     // Campo de valor aceita "1.234,56".
     opcoes.ModelBinderProviders.Insert(0, new NumeroBrasileiroBinderProvider());
 });
@@ -31,8 +36,6 @@ builder.Services.AddControllersWithViews(opcoes =>
 // Os campos numéricos do navegador usam ponto; a tela formata em pt-BR onde mostra
 System.Globalization.CultureInfo.DefaultThreadCurrentCulture = System.Globalization.CultureInfo.InvariantCulture;
 
-// DADOS_DE_EXEMPLO=1, só em desenvolvimento: nada vai ao banco
-var modoExemplo = builder.Environment.IsDevelopment() && builder.Configuration["DADOS_DE_EXEMPLO"] == "1";
 if (modoExemplo)
     builder.Services.AddSingleton<App.Dados.IRepositorioTinta, App.Dados.RepositorioTintaExemplo>();
 else
